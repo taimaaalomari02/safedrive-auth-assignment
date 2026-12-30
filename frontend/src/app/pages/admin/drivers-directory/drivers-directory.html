@@ -1,0 +1,134 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0"><strong>Drivers</strong> Directory</h1>
+  <span class="badge bg-primary fs-6">Total: {{ totalCount() }}</span>
+</div>
+
+@if (errorMessage()) {
+  <div class="alert alert-warning" role="alert">
+    {{ errorMessage() }}
+  </div>
+}
+
+<div class="card">
+  <!-- Search & Filter Bar -->
+  <div class="card-header">
+    <div class="row g-2 align-items-center">
+      <div class="col-12 col-md-5">
+        <input
+          type="text"
+          class="form-control"
+          placeholder="Search by driver name, email, or licence..."
+          [(ngModel)]="searchTerm"
+          (keyup.enter)="onFilterChange()"
+        />
+      </div>
+
+      <div class="col-6 col-md-3">
+        <select class="form-select" [(ngModel)]="selectedRiskLevel" (change)="onFilterChange()">
+          <option value="">All Risk Levels</option>
+          <option value="0">Low Risk</option>
+          <option value="1">Medium Risk</option>
+          <option value="2">High Risk</option>
+        </select>
+      </div>
+
+      <div class="col-6 col-md-4 d-flex gap-2">
+        <button class="btn btn-primary" (click)="onFilterChange()">Search</button>
+        <button class="btn btn-outline-secondary" (click)="resetFilters()">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Drivers Table -->
+  <div class="table-responsive">
+    <table class="table table-hover my-0 align-middle">
+      <thead>
+        <tr>
+          <th role="button" (click)="toggleSort('fullName')">
+            Driver
+            @if (sortBy === 'fullName') { <span>{{ sortDescending ? '↓' : '↑' }}</span> }
+          </th>
+          <th class="d-none d-md-table-cell">Licence #</th>
+          <th class="d-none d-lg-table-cell">Phone</th>
+          <th role="button" (click)="toggleSort('currentScore')">
+            Safety Score
+            @if (sortBy === 'currentScore') { <span>{{ sortDescending ? '↓' : '↑' }}</span> }
+          </th>
+          <th>Risk Level</th>
+          <th class="d-none d-md-table-cell">Status</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @if (loading()) {
+          <tr>
+            <td colspan="7" class="text-center py-4 text-body-secondary">Loading drivers...</td>
+          </tr>
+        } @else {
+          @for (driver of drivers(); track driver.id) {
+            <tr>
+              <td>
+                <div class="fw-semibold">{{ driver.fullName }}</div>
+                <small class="text-body-secondary">{{ driver.email }}</small>
+              </td>
+              <td class="d-none d-md-table-cell">{{ driver.licenceNumber || '—' }}</td>
+              <td class="d-none d-lg-table-cell">{{ driver.phoneNumber }}</td>
+              <td>
+                <span class="fw-bold">
+                  {{ driver.currentScore != null ? (driver.currentScore | number:'1.1-1') : '--' }}
+                </span>
+                <small class="text-body-secondary">/ 100</small>
+              </td>
+              <td>
+                <span class="badge" [ngClass]="formatRiskLevel(driver.riskLevel).badgeClass">
+                  {{ formatRiskLevel(driver.riskLevel).label }}
+                </span>
+              </td>
+              <td class="d-none d-md-table-cell">
+                <span class="badge" [ngClass]="driver.isActive ? 'bg-success-subtle text-success' : 'bg-secondary'">
+                  {{ driver.isActive ? 'Active' : 'Inactive' }}
+                </span>
+              </td>
+              <td class="text-end">
+                <a [routerLink]="['/admin/drivers', driver.id]" class="btn btn-sm btn-outline-primary">
+                  Scorecard
+                </a>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="7" class="text-center py-4 text-body-secondary">No drivers match your filters.</td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Server-Side Pagination Footer -->
+  @if (totalPages() > 1) {
+    <div class="card-footer d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <small class="text-body-secondary">
+        Page {{ pageNumber() }} of {{ totalPages() }} ({{ totalCount() }} drivers)
+      </small>
+
+      <nav aria-label="Drivers pagination">
+        <ul class="pagination pagination-sm mb-0">
+          <li class="page-item" [class.disabled]="pageNumber() === 1">
+            <button class="page-link" (click)="goToPage(pageNumber() - 1)">Previous</button>
+          </li>
+
+          @for (p of pagesArray; track p) {
+            <li class="page-item" [class.active]="p === pageNumber()">
+              <button class="page-link" (click)="goToPage(p)">{{ p }}</button>
+            </li>
+          }
+
+          <li class="page-item" [class.disabled]="pageNumber() === totalPages()">
+            <button class="page-link" (click)="goToPage(pageNumber() + 1)">Next</button>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  }
+</div>

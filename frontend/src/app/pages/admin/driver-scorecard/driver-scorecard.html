@@ -1,0 +1,77 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div>
+    <a routerLink="/admin/drivers" class="text-decoration-none small">&larr; Back to Drivers Directory</a>
+    <h1 class="h3 mb-0 mt-1"><strong>Driver</strong> Scorecard</h1>
+  </div>
+</div>
+
+@if (errorMessage()) {
+  <div class="alert alert-warning" role="alert">
+    {{ errorMessage() }}
+  </div>
+}
+
+@if (loading()) {
+  <div class="card">
+    <div class="card-body text-center py-5 text-body-secondary">Loading driver scorecard...</div>
+  </div>
+} @else if (driver(); as d) {
+  <div class="row">
+    <!-- Driver Info Card -->
+    <div class="col-12 col-lg-4 d-flex">
+      <div class="card flex-fill w-100">
+        <div class="card-header">
+          <h2 class="card-title mb-0">Driver Profile</h2>
+        </div>
+        <div class="card-body">
+          <h3 class="h4 mb-1">{{ d.fullName }}</h3>
+          <p class="text-body-secondary mb-3">{{ d.email }}</p>
+
+          <ul class="list-group list-group-flush">
+            <li class="list-group-item d-flex justify-content-between px-0">
+              <span class="text-body-secondary">Phone</span>
+              <span class="fw-semibold">{{ d.phoneNumber }}</span>
+            </li>
+            <li class="list-group-item d-flex justify-content-between px-0">
+              <span class="text-body-secondary">Licence #</span>
+              <span class="fw-semibold">{{ d.licenceNumber || '—' }}</span>
+            </li>
+            <li class="list-group-item d-flex justify-content-between px-0">
+              <span class="text-body-secondary">Account Status</span>
+              <span class="badge" [ngClass]="d.isActive ? 'bg-success' : 'bg-secondary'">
+                {{ d.isActive ? 'Active' : 'Inactive' }}
+              </span>
+            </li>
+            <li class="list-group-item d-flex justify-content-between px-0">
+              <span class="text-body-secondary">Risk Level</span>
+              <span class="badge" [ngClass]="formatRiskLevel(d.riskLevel).badgeClass">
+                {{ formatRiskLevel(d.riskLevel).label }}
+              </span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Score & Trend Card -->
+    <div class="col-12 col-lg-8 d-flex">
+      <div class="card flex-fill w-100">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h2 class="card-title mb-0">Safety Score Overview</h2>
+          <span class="h2 mb-0 text-primary">
+            {{ d.currentScore != null ? (d.currentScore | number:'1.1-1') : '--' }}
+            <small class="fs-6 text-body-secondary">/ 100</small>
+          </span>
+        </div>
+        <div class="card-body">
+          <p class="text-body-secondary small mb-3">
+            Individual weekly trend and event breakdown will populate automatically once driver-specific chart endpoints are connected.
+          </p>
+          <div class="chart chart-sm" style="height: 220px;">
+            <canvas baseChart [data]="weeklyChartData" [options]="weeklyChartOptions" type="line"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+}

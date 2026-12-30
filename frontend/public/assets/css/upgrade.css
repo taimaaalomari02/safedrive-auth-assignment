@@ -1,0 +1,73 @@
+/* ==========================================================================
+   Bootstrap 5 upgrade layer (vanilla JS build)
+   - Restores the BS4 media object (removed in BS5)
+   - Vanilla testimonial slider styling (replaces slick.css / slick-theme.css)
+   ========================================================================== */
+
+/* --- BS4 media object fallback (BS5 dropped .media / .media-body) --------- */
+.media {
+  display: flex;
+  align-items: flex-start;
+}
+.media-body {
+  flex: 1 1 auto;
+}
+
+/* --- Testimonial slider (vanilla, replaces slick) ------------------------- */
+.pb_slide_testimonial_sync_v1 .pb_slider_content {
+  position: relative;
+}
+.pb_slide_testimonial_sync_v1 .pb_slider_content .pb_ts-slide {
+  padding-top: 40px;
+  padding-bottom: 40px;
+  font-size: 30px;
+  line-height: 1;
+  display: none;
+}
+.pb_slide_testimonial_sync_v1 .pb_slider_content .pb_ts-slide.is-active {
+  display: block;
+  animation: pb_ts_fade .4s ease-in;
+}
+.pb_slide_testimonial_sync_v1 .pb_slider_content .pb_ts-slide blockquote {
+  margin-bottom: 40px;
+}
+.pb_slide_testimonial_sync_v1 .pb_slider_content .pb_ts-slide img {
+  height: 170px;
+}
+.pb_slide_testimonial_sync_v1 .pb_slider_content .pb_ts-slide .heading {
+  font-size: 18px;
+  margin-bottom: 0;
+}
+.pb_slide_testimonial_sync_v1 .pb_slider_content .pb_ts-slide .subheading {
+  font-size: 16px;
+}
+
+.pb_slide_testimonial_sync_v1 .pb_slider_nav {
+  width: 250px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.pb_slide_testimonial_sync_v1 .pb_slider_nav .author {
+  cursor: pointer;
+  padding-top: 10px;
+  padding-bottom: 10px;
+  margin: 0 10px;
+  opacity: .55;
+  transition: .3s all ease-in;
+}
+.pb_slide_testimonial_sync_v1 .pb_slider_nav .author.is-current {
+  opacity: 1;
+  transform: scale(1.2);
+}
+
+@keyframes pb_ts_fade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pb_slide_testimonial_sync_v1 .pb_slider_content .pb_ts-slide.is-active { animation: none; }
+  .pb_slide_testimonial_sync_v1 .pb_slider_nav .author { transition: none; }
+}

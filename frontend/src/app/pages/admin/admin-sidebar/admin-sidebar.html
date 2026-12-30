@@ -1,0 +1,27 @@
+<nav id="sidebar" class="sidebar js-sidebar offcanvas-lg offcanvas-start" tabindex="-1" aria-label="Sidebar">
+  <div class="sidebar-content js-simplebar">
+    <a class="sidebar-brand" routerLink="/admin">
+      <span class="align-middle">SafeDrive</span>
+    </a>
+
+    <ul class="sidebar-nav">
+      <li class="sidebar-header">
+        Fleet Overview
+      </li>
+
+      <li class="sidebar-item" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+        <a class="sidebar-link" routerLink="/admin">
+          <i class="align-middle" data-lucide="sliders-vertical"></i>
+          <span class="align-middle">Dashboard</span>
+        </a>
+      </li>
+
+      <li class="sidebar-item" routerLinkActive="active">
+        <a class="sidebar-link" routerLink="/admin/drivers">
+          <i class="align-middle" data-lucide="users"></i>
+          <span class="align-middle">Drivers Directory</span>
+        </a>
+      </li>
+    </ul>
+  </div>
+</nav>
