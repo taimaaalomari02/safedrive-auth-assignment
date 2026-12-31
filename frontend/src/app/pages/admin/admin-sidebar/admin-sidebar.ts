@@ -1,5 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
+import { Auth } from '../../../Core/services/auth';
 
 @Component({
   imports: [RouterLink, RouterLinkActive],
@@ -7,4 +8,6 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
   styleUrl: './admin-sidebar.css',
   templateUrl: './admin-sidebar.html',
 })
-export class AdminSidebar {}
+export class AdminSidebar {
+auth=inject(Auth);
+}

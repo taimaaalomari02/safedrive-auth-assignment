@@ -15,6 +15,7 @@ export interface EventTypeCountDto {
   count: number;
 }
 
+
 export interface DriverScorecardDto {
   currentScore: number | null;
   riskLevel: number | string;

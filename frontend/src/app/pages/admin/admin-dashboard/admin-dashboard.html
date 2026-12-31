@@ -1,5 +1,7 @@
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-  <h1 class="h3 mb-0"><strong>Fleet Safety</strong> Dashboard</h1>
+  <h1 class="h3 mb-0">
+    <strong>{{ isDriver() ? 'My Driver' : 'Fleet Safety' }}</strong> Dashboard
+  </h1>
 
   <div class="d-flex align-items-center gap-2">
     <span class="fw-semibold text-body-secondary">Welcome, {{ auth.currentUser()?.fullName }}</span>
@@ -10,168 +12,203 @@
   </div>
 </div>
 
-
 @if (errorMessage()) {
   <div class="alert alert-warning" role="alert">
     {{ errorMessage() }}
   </div>
 }
 
-<div class="row">
-  <!-- 4 KPI Cards -->
-  <div class="col-xl-6 col-xxl-5 d-flex">
-    <div class="w-100">
-      <div class="row">
-        <div class="col-sm-6">
-          <div class="card">
-            <div class="card-body">
-              <div class="row">
-                <div class="col mt-0">
-                  <h2 class="card-title">Active Drivers</h2>
-                </div>
-                <div class="col-auto">
-                  <div class="stat text-primary">
-                    <i class="align-middle" data-lucide="users"></i>
-                  </div>
-                </div>
-              </div>
-              <div class="h1 mt-1 mb-3">{{ kpis()?.activeDrivers ?? 0 }}</div>
-              <div class="mb-0">
-                <span class="text-success">Monitored</span>
-                <span class="text-body-secondary"> fleet operators</span>
-              </div>
-            </div>
+@if (isDriver()) {
+  <div class="row g-3">
+    <div class="col-12 col-md-4">
+      <div class="card">
+        <div class="card-body">
+          <h2 class="card-title">My 30-Day Safety Score</h2>
+          <div class="h1 mt-1 mb-2 text-primary">
+            {{ driverCard()?.currentScore != null ? (driverCard()!.currentScore | number:'1.1-1') : 'No Data' }}
           </div>
-
-          <div class="card">
-            <div class="card-body">
-              <div class="row">
-                <div class="col mt-0">
-                  <h2 class="card-title">High-Risk Drivers</h2>
-                </div>
-                <div class="col-auto">
-                  <div class="stat text-danger">
-                    <i class="align-middle" data-lucide="alert-triangle"></i>
-                  </div>
-                </div>
-              </div>
-              <div class="h1 mt-1 mb-3 text-danger">{{ kpis()?.highRiskDrivers ?? 0 }}</div>
-              <div class="mb-0">
-                <span class="text-danger">Needs coaching</span>
-                <span class="text-body-secondary"> attention</span>
-              </div>
-            </div>
-          </div>
+          <span class="text-body-secondary">Out of 100 safety index</span>
         </div>
+      </div>
+    </div>
 
-        <div class="col-sm-6">
-          <div class="card">
-            <div class="card-body">
-              <div class="row">
-                <div class="col mt-0">
-                  <h2 class="card-title">Fleet Avg Score</h2>
-                </div>
-                <div class="col-auto">
-                  <div class="stat text-primary">
-                    <i class="align-middle" data-lucide="shield-check"></i>
+    <div class="col-12 col-md-4">
+      <div class="card">
+        <div class="card-body">
+          <h2 class="card-title">Risk Level</h2>
+          <div class="h1 mt-1 mb-2">{{formatRiskLevel(driverCard()?.riskLevel) }}</div>
+          <span class="text-body-secondary">Current safety classification</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-md-4">
+      <div class="card">
+        <div class="card-body">
+          <h2 class="card-title">Event Categories</h2>
+          <div class="h1 mt-1 mb-2">{{ driverCard()?.eventsByType?.length ?? 0 }}</div>
+          <span class="text-body-secondary">Tracked driving event types</span>
+        </div>
+      </div>
+    </div>
+  </div>
+} @else {
+  <div class="row">
+    <!-- 4 KPI Cards -->
+    <div class="col-xl-6 col-xxl-5 d-flex">
+      <div class="w-100">
+        <div class="row">
+          <div class="col-sm-6">
+            <div class="card">
+              <div class="card-body">
+                <div class="row">
+                  <div class="col mt-0">
+                    <h2 class="card-title">Active Drivers</h2>
+                  </div>
+                  <div class="col-auto">
+                    <div class="stat text-primary">
+                      <i class="align-middle" data-lucide="users"></i>
+                    </div>
                   </div>
                 </div>
+                <div class="h1 mt-1 mb-3">{{ kpis()?.activeDrivers ?? 0 }}</div>
+                <div class="mb-0">
+                  <span class="text-success">Monitored</span>
+                  <span class="text-body-secondary"> fleet operators</span>
+                </div>
               </div>
-              <div class="h1 mt-1 mb-3">
-                {{ kpis()?.fleetAverageScore != null ? (kpis()!.fleetAverageScore | number:'1.1-1') : '--' }}
-              </div>
-              <div class="mb-0">
-                <span class="text-success">Out of 100</span>
-                <span class="text-body-secondary"> safety index</span>
+            </div>
+
+            <div class="card">
+              <div class="card-body">
+                <div class="row">
+                  <div class="col mt-0">
+                    <h2 class="card-title">High-Risk Drivers</h2>
+                  </div>
+                  <div class="col-auto">
+                    <div class="stat text-danger">
+                      <i class="align-middle" data-lucide="alert-triangle"></i>
+                    </div>
+                  </div>
+                </div>
+                <div class="h1 mt-1 mb-3 text-danger">{{ kpis()?.highRiskDrivers ?? 0 }}</div>
+                <div class="mb-0">
+                  <span class="text-danger">Needs coaching</span>
+                  <span class="text-body-secondary"> attention</span>
+                </div>
               </div>
             </div>
           </div>
 
-          <div class="card">
-            <div class="card-body">
-              <div class="row">
-                <div class="col mt-0">
-                  <h2 class="card-title">Events This Week</h2>
-                </div>
-                <div class="col-auto">
-                  <div class="stat text-primary">
-                    <i class="align-middle" data-lucide="activity"></i>
+          <div class="col-sm-6">
+            <div class="card">
+              <div class="card-body">
+                <div class="row">
+                  <div class="col mt-0">
+                    <h2 class="card-title">Fleet Avg Score</h2>
+                  </div>
+                  <div class="col-auto">
+                    <div class="stat text-primary">
+                      <i class="align-middle" data-lucide="shield-check"></i>
+                    </div>
                   </div>
                 </div>
+                <div class="h1 mt-1 mb-3">
+                  {{ kpis()?.fleetAverageScore != null ? (kpis()!.fleetAverageScore | number:'1.1-1') : '--' }}
+                </div>
+                <div class="mb-0">
+                  <span class="text-success">Out of 100</span>
+                  <span class="text-body-secondary"> safety index</span>
+                </div>
               </div>
-              <div class="h1 mt-1 mb-3">{{ kpis()?.eventsThisWeek ?? 0 }}</div>
-              <div class="mb-0">
-                <span class="text-body-secondary">Logged driving incidents</span>
+            </div>
+
+            <div class="card">
+              <div class="card-body">
+                <div class="row">
+                  <div class="col mt-0">
+                    <h2 class="card-title">Events This Week</h2>
+                  </div>
+                  <div class="col-auto">
+                    <div class="stat text-primary">
+                      <i class="align-middle" data-lucide="activity"></i>
+                    </div>
+                  </div>
+                </div>
+                <div class="h1 mt-1 mb-3">{{ kpis()?.eventsThisWeek ?? 0 }}</div>
+                <div class="mb-0">
+                  <span class="text-body-secondary">Logged driving incidents</span>
+                </div>
               </div>
             </div>
           </div>
         </div>
       </div>
     </div>
-  </div>
 
-  <!-- Weekly Fleet Safety Score Line Chart -->
-  <div class="col-xl-6 col-xxl-7">
-    <div class="card flex-fill w-100">
-      <div class="card-header">
-        <h2 class="card-title mb-0">Weekly Fleet Safety Score</h2>
-      </div>
-      <div class="card-body py-3">
-        <div class="chart chart-sm" style="height: 250px;">
-          <canvas baseChart [data]="lineChartData" [options]="lineChartOptions" type="line"></canvas>
+    <!-- Weekly Fleet Safety Score Line Chart -->
+    <div class="col-xl-6 col-xxl-7">
+      <div class="card flex-fill w-100">
+        <div class="card-header">
+          <h2 class="card-title mb-0">Weekly Fleet Safety Score</h2>
         </div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- Events Breakdown Row -->
-<div class="row">
-  <div class="col-12 col-lg-5 d-flex">
-    <div class="card flex-fill w-100">
-      <div class="card-header">
-        <h2 class="card-title mb-0">Events by Type</h2>
-      </div>
-      <div class="card-body d-flex">
-        <div class="align-self-center w-100">
-          <div class="py-3">
-            <div class="chart chart-xs" style="height: 200px;">
-              <canvas baseChart [data]="pieChartData" [options]="pieChartOptions" type="doughnut"></canvas>
-            </div>
+        <div class="card-body py-3">
+          <div class="chart chart-sm" style="height: 250px;">
+            <canvas baseChart [data]="lineChartData" [options]="lineChartOptions" type="line"></canvas>
           </div>
-
-          <table class="table mb-0">
-            <tbody>
-              @for (item of eventsBreakdown(); track item.eventType) {
-                <tr>
-                  <td>{{ formatEventType(item.eventType) }}</td>
-                  <td class="text-end fw-semibold">{{ item.count }}</td>
-                </tr>
-              } @empty {
-                <tr>
-                  <td colspan="2" class="text-center text-body-secondary">No events recorded yet</td>
-                </tr>
-              }
-            </tbody>
-          </table>
         </div>
       </div>
     </div>
   </div>
 
-  <div class="col-12 col-lg-7 d-flex">
-    <div class="card flex-fill w-100">
-      <div class="card-header">
-        <h2 class="card-title mb-0">Quick Actions</h2>
+  <!-- Events Breakdown Row -->
+  <div class="row">
+    <div class="col-12 col-lg-5 d-flex">
+      <div class="card flex-fill w-100">
+        <div class="card-header">
+          <h2 class="card-title mb-0">Events by Type</h2>
+        </div>
+        <div class="card-body d-flex">
+          <div class="align-self-center w-100">
+            <div class="py-3">
+              <div class="chart chart-xs" style="height: 200px;">
+                <canvas baseChart [data]="pieChartData" [options]="pieChartOptions" type="doughnut"></canvas>
+              </div>
+            </div>
+
+            <table class="table mb-0">
+              <tbody>
+                @for (item of eventsBreakdown(); track item.eventType) {
+                  <tr>
+                    <td>{{ formatEventType(item.eventType) }}</td>
+                    <td class="text-end fw-semibold">{{ item.count }}</td>
+                  </tr>
+                } @empty {
+                  <tr>
+                    <td colspan="2" class="text-center text-body-secondary">No events recorded yet</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
       </div>
-      <div class="card-body">
-        <p class="text-body-secondary">
-          Review driver risk profiles, inspect individual weekly trends, or trigger AI coaching recommendations.
-        </p>
-        <div class="d-flex flex-wrap gap-2">
-          <a routerLink="/admin/drivers" class="btn btn-primary">View Drivers Directory</a>
+    </div>
+
+    <div class="col-12 col-lg-7 d-flex">
+      <div class="card flex-fill w-100">
+        <div class="card-header">
+          <h2 class="card-title mb-0">Quick Actions</h2>
+        </div>
+        <div class="card-body">
+          <p class="text-body-secondary">
+            Review driver risk profiles, inspect individual weekly trends, or trigger AI coaching recommendations.
+          </p>
+          <div class="d-flex flex-wrap gap-2">
+            <a routerLink="/admin/drivers" class="btn btn-primary">View Drivers Directory</a>
+          </div>
         </div>
       </div>
     </div>
   </div>
-</div>
+}

@@ -1,10 +1,10 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { BaseChartDirective } from 'ng2-charts';
 import { ChartConfiguration, ChartData } from 'chart.js';
 import { Dashboard } from '../../../Core/services/dashboard';
-import { KpiCardsDto, EventTypeCountDto } from '../../../Model/dashboard-dto';
+import { KpiCardsDto, EventTypeCountDto, DriverScorecardDto } from '../../../Model/dashboard-dto';
 import { Auth } from '../../../Core/services/auth';
 
 @Component({
@@ -15,8 +15,10 @@ import { Auth } from '../../../Core/services/auth';
 })
 export class AdminDashboard implements OnInit {
   auth = inject(Auth);
-
   private dashboardService = inject(Dashboard);
+
+  isDriver = computed(() => this.auth.currentUser()?.roleName === 'Driver');
+  driverCard = signal<DriverScorecardDto | null>(null);
 
   kpis = signal<KpiCardsDto | null>(null);
   eventsBreakdown = signal<EventTypeCountDto[]>([]);
@@ -78,6 +80,20 @@ export class AdminDashboard implements OnInit {
     this.loading.set(true);
     this.errorMessage.set(null);
 
+    if (this.isDriver()) {
+      this.dashboardService.getDriverScorecard().subscribe({
+        next: (card) => {
+          this.driverCard.set(card);
+          this.loading.set(false);
+        },
+        error: () => {
+          this.errorMessage.set('Could not load your driver scorecard.');
+          this.loading.set(false);
+        },
+      });
+      return;
+    }
+
     this.dashboardService.getKpis().subscribe({
       next: (data) => {
         this.kpis.set(data);
@@ -116,7 +132,8 @@ export class AdminDashboard implements OnInit {
             {
               ...this.pieChartData.datasets[0],
               data: items.map((i) => i.count),
-            },],
+            },
+          ],
         };
       },
     });
@@ -137,4 +154,18 @@ export class AdminDashboard implements OnInit {
     };
     return map[String(type)] ?? String(type);
   }
+  formatRiskLevel(level: number | string | undefined): string {
+  const map: Record<string, string> = {
+    '0': 'No Data',
+    '1': 'Low Risk',
+    '2': 'Medium Risk',
+    '3': 'High Risk',
+    NoData: 'No Data',
+    Low: 'Low Risk',
+    Medium: 'Medium Risk',
+    High: 'High Risk',
+  };
+  return map[String(level ?? '0')] ?? String(level);
+}
+
 }

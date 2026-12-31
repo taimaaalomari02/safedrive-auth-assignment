@@ -16,12 +16,14 @@
         </a>
       </li>
 
-      <li class="sidebar-item" routerLinkActive="active">
-        <a class="sidebar-link" routerLink="/admin/drivers">
-          <i class="align-middle" data-lucide="users"></i>
-          <span class="align-middle">Drivers Directory</span>
-        </a>
-      </li>
+@if (auth.currentUser()?.roleName !== 'Driver') {
+  <li class="sidebar-item">
+    <a class="sidebar-link" routerLink="/admin/drivers" routerLinkActive="active">
+      <span class="align-middle">Drivers Directory</span>
+    </a>
+  </li>
+}
+
     </ul>
   </div>
 </nav>
