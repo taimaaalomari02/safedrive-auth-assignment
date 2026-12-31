@@ -17,5 +17,10 @@ namespace SafeDrive.Core.Service
         Task<UserListResponseDto> DeactivateUserAsync(int userId, int currentAdminId);
         Task<UserListResponseDto> ChangeUserRoleAsync(int userId, int newRoleId, int currentAdminId);
         Task<PagedResponseDto<UserListResponseDto>> GetDriversAsync(int pageNumber, int pageSize, string? search,RiskLevel? riskLevel, string? sortBy, bool sortDescending);
+        Task<UserResponseDto> RegisterAsync(RegisterDto dto);
+        Task ForgotPasswordAsync(ForgotPasswordDto dto);
+        Task ResetPasswordAsync(ResetPasswordDto dto);
+
+
     }
 }

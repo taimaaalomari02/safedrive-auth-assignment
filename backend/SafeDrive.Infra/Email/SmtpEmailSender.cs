@@ -1,8 +1,4 @@
-﻿using MailKit;
-using MailKit.Net.Smtp;
-using MailKit.Security;
-using Microsoft.Extensions.Options;
-using MimeKit;
+﻿using Microsoft.Extensions.Options;
 using SafeDrive.Core.Service;
 using SafeDrive.Infra.Service;
 
@@ -12,22 +8,24 @@ public class SmtpEmailSender(IOptions<SmtpSettings> options) : IEmailSender
 {
     public async Task SendAsync(string toEmail, string subject, string body)
     {
-        var settings = options.Value;
+        var desktopPath = Environment.GetFolderPath(Environment.SpecialFolder.Desktop);
+        var filePath = Path.Combine(desktopPath, "SafeDrive_Reset_Email.html");
 
-        var message = new MimeMessage();
-        message.From.Add(new MailboxAddress(settings.FromName, settings.FromEmail));
-        message.To.Add(MailboxAddress.Parse(toEmail));
-        message.Subject = subject;
-        message.Body = new TextPart("plain") { Text = body };
+        var htmlContent = $"""
+            <!DOCTYPE html>
+            <html>
+            <head><meta charset="utf-8"><title>{subject}</title></head>
+            <body style="font-family: Segoe UI, sans-serif; padding: 24px; background: #f4f7fb;">
+              <div style="max-width: 520px; margin: auto; background: #fff; padding: 24px; border-radius: 12px; border: 1px solid #dce6f2;">
+                <p style="color: #64748b; font-size: 13px;"><strong>To:</strong> {toEmail}<br><strong>Subject:</strong> {subject}</p>
+                <hr style="border: none; border-top: 1px solid #e2e8f0;">
+                {body}
+              </div>
+            </body>
+            </html>
+            """;
 
-        using var client = new SmtpClient();
-        client.Timeout = 10000; // 10 seconds
-        await client.ConnectAsync(settings.Host, settings.Port, SecureSocketOptions.Auto);
-
-        if (!string.IsNullOrWhiteSpace(settings.Username))
-            await client.AuthenticateAsync(settings.Username, settings.Password);
-
-        await client.SendAsync(message);
-        await client.DisconnectAsync(true);
+        await File.WriteAllTextAsync(filePath, htmlContent);
+        Console.WriteLine($"[EMAIL SAVED]: {filePath}");
     }
 }

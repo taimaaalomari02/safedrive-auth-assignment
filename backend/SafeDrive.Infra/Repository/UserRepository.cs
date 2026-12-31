@@ -118,6 +118,22 @@ namespace SafeDrive.Infra.Repository
             return (items, totalCount);
         }
 
+        public async Task<User?> GetByResetTokenAsync(string token)
+        {
+            return await db.Users
+                .Include(u => u.Role)
+                .FirstOrDefaultAsync(u => u.PasswordResetToken == token);
+        }
+
+        public async Task<int?> GetRoleIdByNameAsync(string roleName)
+        {
+            return await db.Roles
+                .Where(r => r.Name == roleName)
+                .Select(r => (int?)r.Id)
+                .FirstOrDefaultAsync();
+        }
+
+
     }
 
 }

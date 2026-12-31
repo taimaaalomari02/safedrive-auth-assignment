@@ -144,6 +144,30 @@ namespace SafeDrive.Api.Controllers
             var result = await userService.GetDriversAsync(pageNumber, pageSize, search, riskLevel, sortBy, sortDescending);
             return Ok(result);
         }
+        [HttpPost("register")]
+        [AllowAnonymous]
+        public async Task<ActionResult<UserResponseDto>> Register([FromBody] RegisterDto dto)
+        {
+            var createdUser = await userService.RegisterAsync(dto);
+            return Ok(createdUser);
+        }
+
+        [HttpPost("forgot-password")]
+        [AllowAnonymous]
+        public async Task<IActionResult> ForgotPassword([FromBody] ForgotPasswordDto dto)
+        {
+            await userService.ForgotPasswordAsync(dto);
+            return Ok(new { message = "If that email is registered, a password reset link has been sent." });
+        }
+
+        [HttpPost("reset-password")]
+        [AllowAnonymous]
+        public async Task<IActionResult> ResetPassword([FromBody] ResetPasswordDto dto)
+        {
+            await userService.ResetPasswordAsync(dto);
+            return Ok(new { message = "Password has been reset successfully. You can now log in." });
+        }
+
 
     }
 }

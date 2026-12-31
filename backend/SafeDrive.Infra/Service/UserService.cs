@@ -14,7 +14,9 @@ using SafeDrive.Core.Storage;
 
 namespace SafeDrive.Infra.Service
 {
-    public class UserService(IUserRepository userRepository, IPasswordHasher passwordHasher, ITokenService tokenService, IValidator<CreateUserDto> validator, IValidator<ChangePasswordDto> changePasswordValidator, IValidator<LoginDto> loginValidator, IImageService imageService, IValidator<UpdateUserProfileDto> updateProfileValidator) :IUserService
+    public class UserService(IUserRepository userRepository, IPasswordHasher passwordHasher, ITokenService tokenService, IValidator<CreateUserDto> validator, IValidator<ChangePasswordDto> changePasswordValidator, IValidator<LoginDto> loginValidator, IImageService imageService,
+        IValidator<UpdateUserProfileDto> updateProfileValidator,
+        IEmailSender emailSender) :IUserService
     {
         public async Task<UserResponseDto> CreateAccount(CreateUserDto userDto)
         {
@@ -214,6 +216,99 @@ namespace SafeDrive.Infra.Service
             var totalPages = (int)Math.Ceiling(totalCount / (double)safePageSize);
 
             return new PagedResponseDto<UserListResponseDto>(todtos, safePageNumber, safePageSize, totalCount, totalPages);
+        }
+
+        public async Task<UserResponseDto> RegisterAsync(RegisterDto dto)
+        {
+            if (string.IsNullOrWhiteSpace(dto.FullName))
+                throw new AppExceptions.BadRequestException("Full name is required");
+
+            if (string.IsNullOrWhiteSpace(dto.Email) || !dto.Email.Contains('@'))
+                throw new AppExceptions.BadRequestException("Valid email is required");
+
+            if (string.IsNullOrWhiteSpace(dto.Password) || dto.Password.Length < 8)
+                throw new AppExceptions.BadRequestException("Password must be at least 8 characters");
+
+            if (dto.Password != dto.ConfirmPassword)
+                throw new AppExceptions.BadRequestException("Passwords do not match");
+
+            var normalizedEmail = dto.Email.Trim().ToLower();
+            var existingUser = await userRepository.GetByEmail(normalizedEmail);
+            if (existingUser is not null)
+                throw new AppExceptions.ConflictException("Email is already registered");
+
+            var driverRoleId = await userRepository.GetRoleIdByNameAsync("Driver")
+                ?? throw new KeyNotFoundException("Default role 'Driver' was not found");
+
+            var user = new User
+            {
+                FullName = dto.FullName.Trim(),
+                Email = normalizedEmail,
+                PhoneNumber = dto.PhoneNumber?.Trim() ?? string.Empty,
+                LicenceNumber = dto.LicenceNumber?.Trim(),
+                RoleId = driverRoleId,
+                PasswordHash = passwordHasher.Hash(dto.Password),
+                IsActive = true,
+                MustChangePassword = false,
+                JoinedAt = DateTime.UtcNow
+            };
+
+            var createdUser = await userRepository.CreateAccount(user);
+            return createdUser.ToDto();
+        }
+
+        public async Task ForgotPasswordAsync(ForgotPasswordDto dto)
+        {
+            if (string.IsNullOrWhiteSpace(dto.Email))
+                return;
+
+            var normalizedEmail = dto.Email.Trim().ToLower();
+            var existing = await userRepository.GetByEmail(normalizedEmail);
+            if (existing is null || !existing.IsActive)
+                return; // Same response whether email exists or not
+
+            var trackedUser = await userRepository.GetByIdAsync(existing.Id);
+            if (trackedUser is null)
+                return;
+
+            var token = Convert.ToHexString(System.Security.Cryptography.RandomNumberGenerator.GetBytes(32));
+            trackedUser.PasswordResetToken = token;
+            trackedUser.PasswordResetTokenExpiresAt = DateTime.UtcNow.AddMinutes(15);
+
+            await userRepository.UpdateAsync(trackedUser);
+
+            var resetLink = $"http://localhost:4200/reset-password?token={token}";
+            var body = $"""
+        <p>Hello {trackedUser.FullName},</p>
+        <p>You requested a password reset for your SafeDrive account.</p>
+        <p><a href="{resetLink}">Click here to reset your password</a></p>
+        <p>This link will expire in <strong>15 minutes</strong> and can only be used once.</p>
+        """;
+
+            await emailSender.SendAsync(trackedUser.Email, "SafeDrive — Reset Your Password", body);
+        }
+
+        public async Task ResetPasswordAsync(ResetPasswordDto dto)
+        {
+            if (string.IsNullOrWhiteSpace(dto.Token))
+                throw new AppExceptions.BadRequestException("Invalid or expired reset link");
+
+            if (string.IsNullOrWhiteSpace(dto.NewPassword) || dto.NewPassword.Length < 8)
+                throw new AppExceptions.BadRequestException("Password must be at least 8 characters");
+
+            if (dto.NewPassword != dto.ConfirmPassword)
+                throw new AppExceptions.BadRequestException("Passwords do not match");
+
+            var user = await userRepository.GetByResetTokenAsync(dto.Token.Trim());
+            if (user is null || user.PasswordResetTokenExpiresAt is null || user.PasswordResetTokenExpiresAt < DateTime.UtcNow)
+                throw new AppExceptions.BadRequestException("Reset link is invalid or has expired");
+
+            user.PasswordHash = passwordHasher.Hash(dto.NewPassword);
+            user.PasswordResetToken = null; // One-time use only
+            user.PasswordResetTokenExpiresAt = null;
+            user.MustChangePassword = false;
+
+            await userRepository.UpdateAsync(user);
         }
 
 

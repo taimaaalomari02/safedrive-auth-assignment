@@ -17,6 +17,9 @@ namespace SafeDrive.Core.Repository
         Task<List<User>> GetAllUsers(string? search);
         Task<string?> GetRoleNameAsync(int roleId);
         Task<(IReadOnlyList<User> Items, int TotalCount)> GetDriversPagedAsync( int pageNumber, int pageSize, string? search, RiskLevel? riskLevel,string? sortBy, bool sortDescending);
+        Task<User?> GetByResetTokenAsync(string token);
+        Task<int?> GetRoleIdByNameAsync(string roleName);
+
 
     }
 }

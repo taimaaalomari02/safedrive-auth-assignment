@@ -26,4 +26,7 @@ public class User
 
     public List<Notification> Notifications { get; set; } = [];
     public List<DriverScoreHistory> ScoreHistory { get; set; } = [];
+    public string? PasswordResetToken { get; set; }
+    public DateTime? PasswordResetTokenExpiresAt { get; set; }
+
 }
