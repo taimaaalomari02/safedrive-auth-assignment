@@ -1,59 +1,48 @@
-# Safedrive
+# SafeDrive — Authentication & Fleet Safety Dashboard
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.1.
+A full-stack fleet safety and driver scoring web application featuring complete end-to-end user authentication, password recovery, role-based access control, and a protected fleet safety dashboard.
 
-## Development server
+## Technologies Used
 
-To start a local development server, run:
+- **Frontend:** Angular (Standalone Components, Signals, Reactive Forms, Route Guards, HTTP Interceptors, Bootstrap 5, ng2-charts)
+- **Backend:** ASP.NET Core Web API (.NET 10), Clean Layered Architecture (`Api`, `Core`, `Infra`), FluentValidation
+- **Database:** PostgreSQL with Entity Framework Core
+- **Security & Email:** JWT Bearer Authentication, BCrypt Password Hashing, Rate Limiting, SMTP Email Sender
 
-```bash
+## Features Implemented
+
+- **User Registration (`/register`):** Full name, email, optional phone/licence number, password (min 8 chars), and confirm password validation on both client and server, duplicate email check, and BCrypt password hashing.
+- **User Login (`/login`):** Credential verification against PostgreSQL, unified `"Invalid email or password"` error response, JWT token generation, and persistent login across page refreshes.
+- **Forgot & Reset Password (`/forgot-password`, `/reset-password`):** Generates a cryptographically secure, single-use reset token with a 15-minute expiration window and sends a reset link via email.
+- **Protected Dashboard (`/admin`):** Protected by Angular `authGuard` on the frontend and `[Authorize]` JWT validation (`401 Unauthorized` for unauthenticated requests) on the backend, displaying the signed-in user's name and a `Logout` button.
+
+## Environment Variables / Configuration
+
+Before running the backend, create `backend/SafeDrive.Api/appsettings.json` (excluded from Git via `.gitignore`) with the following keys:
+
+- `ConnectionStrings__DefaultConnection`: PostgreSQL connection string
+- `Jwt__Key`: Secret signing key for JWT tokens (minimum 32 characters)
+- `Jwt__Issuer`: JWT token issuer name
+- `Jwt__Audience`: JWT token audience name
+- `Smtp__Host`: SMTP server hostname
+- `Smtp__Port`: SMTP server port
+- `Smtp__Username`: SMTP account username
+- `Smtp__Password`: SMTP account password
+- `Smtp__FromEmail`: Sender email address
+- `Smtp__FromName`: Sender display name
+
+## How to Run the Project
+
+### 1. Backend (.NET 10 Web API)
+cd backend
+dotnet ef database update --project SafeDrive.Infra --startup-project SafeDrive.Api
+dotnet run --project SafeDrive.Api
+
+The API will start on `https://localhost:7143`.
+
+### 2. Frontend (Angular)
+cd frontend
+npm install
 ng serve
-```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+Open your browser at `http://localhost:4200`.

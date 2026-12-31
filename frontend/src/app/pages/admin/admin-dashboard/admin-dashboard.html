@@ -1,9 +1,15 @@
-<div class="d-flex justify-content-between align-items-center mb-3">
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
   <h1 class="h3 mb-0"><strong>Fleet Safety</strong> Dashboard</h1>
-  <button class="btn btn-sm btn-outline-primary" (click)="loadDashboardData()" [disabled]="loading()">
-    {{ loading() ? 'Loading...' : 'Refresh' }}
-  </button>
+
+  <div class="d-flex align-items-center gap-2">
+    <span class="fw-semibold text-body-secondary">Welcome, {{ auth.currentUser()?.fullName }}</span>
+    <button class="btn btn-sm btn-outline-primary" (click)="loadDashboardData()" [disabled]="loading()">
+      {{ loading() ? 'Loading...' : 'Refresh' }}
+    </button>
+    <button class="btn btn-sm btn-outline-danger" (click)="auth.logout()">Logout</button>
+  </div>
 </div>
+
 
 @if (errorMessage()) {
   <div class="alert alert-warning" role="alert">

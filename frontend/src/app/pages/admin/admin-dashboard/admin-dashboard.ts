@@ -5,6 +5,7 @@ import { BaseChartDirective } from 'ng2-charts';
 import { ChartConfiguration, ChartData } from 'chart.js';
 import { Dashboard } from '../../../Core/services/dashboard';
 import { KpiCardsDto, EventTypeCountDto } from '../../../Model/dashboard-dto';
+import { Auth } from '../../../Core/services/auth';
 
 @Component({
   selector: 'app-admin-dashboard',
@@ -13,6 +14,8 @@ import { KpiCardsDto, EventTypeCountDto } from '../../../Model/dashboard-dto';
   styleUrl: './admin-dashboard.css',
 })
 export class AdminDashboard implements OnInit {
+  auth = inject(Auth);
+
   private dashboardService = inject(Dashboard);
 
   kpis = signal<KpiCardsDto | null>(null);
